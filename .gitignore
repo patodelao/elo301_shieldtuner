@@ -1,6 +1,7 @@
 # STM32CubeIDE: build output and per-user settings
 firmware/Debug/
 firmware/Release/
+firmware/build/
 *.launch
 .metadata/
 RemoteSystemsTempFiles/

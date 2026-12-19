@@ -14,6 +14,8 @@ nada.
 ├── LICENSE              MIT para el código (o CERN-OHL-P si el foco es el hardware)
 ├── .gitignore           Salidas de compilación y respaldos del CAD
 ├── firmware/            Proyecto del IDE tal cual (CubeIDE, ESP-IDF, PlatformIO...)
+│   └── Makefile         Compilación por consola, sin el IDE (la usa el CI)
+├── .github/workflows/   CI: compila en cada push y adjunta binarios y Gerber al release
 ├── hardware/
 │   ├── <cad>/           Fuente del diseño: .f3z, .kicad_pro, .sch/.brd...
 │   ├── gerbers/         Lo que se manda a fabricar, con nombres <proyecto>_vN.*
@@ -39,7 +41,10 @@ nada.
    o código con licencia de terceros que no permita publicarlo.
 5. **Exportar lo que se lee sin el programa**: esquemático en PDF, BOM en CSV,
    renders en PNG. Quien revisa el repo no tiene Fusion ni CubeIDE abierto.
-6. **Commits con mensaje** en el estilo `tipo(alcance): qué cambia`
+6. **Todo lo que el build necesita va en el repo** (por ejemplo CMSIS-DSP en
+   `firmware/Drivers/`), con rutas relativas: el proyecto compila en otra
+   máquina y en el CI sin instalar nada aparte del toolchain.
+7. **Commits con mensaje** en el estilo `tipo(alcance): qué cambia`
    (`feat(hw): agrega LED de estado`, `fix(fw): corrige escala de la FFT`).
 
 ## README: lo mínimo

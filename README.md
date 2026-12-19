@@ -1,5 +1,6 @@
 # ShieldTuner — digital tuner shield for STM32
 
+[![build](https://github.com/patodelao/elo301_shieldtuner/actions/workflows/build.yml/badge.svg)](https://github.com/patodelao/elo301_shieldtuner/actions/workflows/build.yml)
 ![STM32](https://img.shields.io/badge/MCU-STM32L452RE-03234B)
 ![PCB](https://img.shields.io/badge/PCB-2_layers,_70×59_mm-2E7D32)
 ![CMSIS-DSP](https://img.shields.io/badge/DSP-CMSIS--DSP_FFT-blue)
@@ -77,6 +78,7 @@ hardware/
   bom/               Bill of materials (CSV and original XLSX)
   libraries/         Custom Eagle libraries (mic, LED, button)
 docs/images/         PCB renders and NUCLEO pinout
+.github/workflows/   CI: firmware build + release files
 ```
 
 This layout is the template I now use for hardware projects: see
@@ -84,14 +86,26 @@ This layout is the template I now use for hardware projects: see
 
 ## Build
 
-1. Open `firmware/` in **STM32CubeIDE** (File → Import → Existing project).
-2. Install the STM32Cube **L4 firmware package** (V1.18.1); the project links
-   the CMSIS-DSP library `arm_cortexM4lf_math` from it. Adjust the include and
-   library paths in the project settings if your package lives elsewhere.
-3. Build and flash with the on-board ST-LINK.
+**Command line** (Arm GNU toolchain, e.g. `apt install gcc-arm-none-eabi libnewlib-arm-none-eabi`):
 
-To order the board, zip the contents of `hardware/gerbers/` and upload it to
-any PCB fab (2 layers, 1.6 mm).
+```bash
+make -C firmware        # -> firmware/build/shieldtuner.elf / .hex / .bin
+```
+
+```
+FLASH:  35416 B / 512 KB  (6.8 %)
+RAM:    18920 B / 160 KB (11.6 %)
+```
+
+**STM32CubeIDE**: File → Import → Existing project → `firmware/`. CMSIS-DSP is
+vendored in `firmware/Drivers/CMSIS/DSP`, so no extra package is needed.
+
+Flash `shieldtuner.bin` by copying it to the NUCLEO's USB drive, or with
+STM32CubeProgrammer. CI builds the firmware on every push; the `.hex`, `.bin`
+and a zip of the Gerbers are attached to each release.
+
+To order the board, upload the Gerber zip to any PCB fab (2 layers, 1.6 mm,
+70 × 59 mm).
 
 ## What I would do in a second revision
 
@@ -101,7 +115,6 @@ any PCB fab (2 layers, 1.6 mm).
 - Use a window function (Hann) and parabolic peak interpolation, and detect the
   fundamental with harmonic product spectrum to avoid locking on harmonics.
 - Show the cents offset on an LED bar or small display instead of two LEDs.
-- Make the CubeIDE project portable (relative paths to CMSIS-DSP) and build it in CI.
 
 ## License
 

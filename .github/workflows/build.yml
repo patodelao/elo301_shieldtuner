@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Arm GNU toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+
+      - name: Build
+        run: make -C firmware -j"$(nproc)"
+
+      - name: Package Gerbers
+        run: cd hardware/gerbers && zip -q ../../shieldtuner_v10_gerbers.zip *
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shieldtuner
+          path: |
+            firmware/build/shieldtuner.elf
+            firmware/build/shieldtuner.hex
+            firmware/build/shieldtuner.bin
+            shieldtuner_v10_gerbers.zip
+
+      - name: Attach files to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release upload "${{ github.event.release.tag_name }}" --clobber
+          firmware/build/shieldtuner.hex firmware/build/shieldtuner.bin
+          shieldtuner_v10_gerbers.zip hardware/bom/bom.csv
