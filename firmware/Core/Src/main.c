@@ -140,7 +140,7 @@ int main(void)
   MX_ADC1_Init();
   MX_DFSDM1_Init();
   /* USER CODE BEGIN 2 */
-  arm_status status;
+  arm_status status __attribute__((unused));
   float32_t maxValue;
 if(HAL_DFSDM_FilterRegularStart_DMA(&hdfsdm1_filter0, (int32_t *)dfsdm_buffer, TEST_LENGTH_SAMPLES/2) != HAL_OK){
   Error_Handler();
@@ -188,7 +188,7 @@ if(HAL_DFSDM_FilterRegularStart_DMA(&hdfsdm1_filter0, (int32_t *)dfsdm_buffer, T
           uint32_t detectedFreq = (1000 * (testIndex + 1)) / 1024;
           sample_counter = 0;
 
-          printf("Frecuencia referencia: %lu hz,  Frecuencia detectada: %lu Hz\r\n",data[dataindex], detectedFreq);
+          printf("Frecuencia referencia: %lu hz,  Frecuencia detectada: %lu Hz\r\n",(unsigned long)data[dataindex], detectedFreq);
 
           // Comparar con las frecuencias de referencia
           checkFrequencyAndSetLEDs(detectedFreq, data[dataindex]);

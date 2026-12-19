@@ -1,5 +1,7 @@
 # ShieldTuner — shield afinador digital para STM32
 
+[![build](https://github.com/patodelao/elo301_shieldtuner/actions/workflows/build.yml/badge.svg)](https://github.com/patodelao/elo301_shieldtuner/actions/workflows/build.yml)
+
 *[Read in English](README.md)*
 
 Un afinador de guitarra hecho como **shield propio para la placa
@@ -40,6 +42,7 @@ hardware/
   bom/               Lista de materiales (CSV y XLSX original)
   libraries/         Librerías Eagle propias (micrófono, LED, botón)
 docs/images/         Renders del PCB y pinout de la NUCLEO
+.github/workflows/   CI: compila el firmware y adjunta archivos a cada release
 ```
 
 Este orden es la plantilla que uso para proyectos de hardware: ver
@@ -47,14 +50,24 @@ Este orden es la plantilla que uso para proyectos de hardware: ver
 
 ## Compilar
 
-1. Abrir `firmware/` en **STM32CubeIDE** (File → Import → Existing project).
-2. Instalar el paquete **STM32Cube L4** (V1.18.1); el proyecto enlaza la
-   librería CMSIS-DSP `arm_cortexM4lf_math` desde ahí. Si el paquete está en
-   otra ruta, ajustar las rutas de include y librerías del proyecto.
-3. Compilar y grabar con el ST-LINK de la placa.
+**Por consola** (toolchain Arm GNU, por ejemplo `apt install gcc-arm-none-eabi libnewlib-arm-none-eabi`):
 
-Para fabricar la placa, comprimir `hardware/gerbers/` y subirlo a cualquier
-fabricante de PCB (2 capas, 1,6 mm).
+```bash
+make -C firmware        # -> firmware/build/shieldtuner.elf / .hex / .bin
+```
+
+Ocupa 35 KB de 512 KB de flash (6,8 %) y 18,5 KB de 160 KB de RAM (11,6 %).
+
+**STM32CubeIDE**: File → Import → Existing project → `firmware/`. CMSIS-DSP
+viene incluido en `firmware/Drivers/CMSIS/DSP`, así que no hace falta
+instalar nada más.
+
+Para grabar, copiar `shieldtuner.bin` a la unidad USB de la NUCLEO o usar
+STM32CubeProgrammer. El CI compila el firmware en cada push y adjunta el
+`.hex`, el `.bin` y un zip de los Gerber a cada release.
+
+Para fabricar la placa, subir el zip de Gerber a cualquier fabricante de PCB
+(2 capas, 1,6 mm, 70 × 59 mm).
 
 ## Qué haría en una segunda versión
 
@@ -65,7 +78,6 @@ fabricante de PCB (2 capas, 1,6 mm).
 - Ventana de Hann, interpolación parabólica del máximo y detección de la
   fundamental con *harmonic product spectrum* para no engancharse en armónicos.
 - Mostrar la desviación en cents en una barra de LEDs o una pantalla.
-- Hacer portable el proyecto de CubeIDE (rutas relativas a CMSIS-DSP) y compilarlo en CI.
 
 ## Licencia
 
