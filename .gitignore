@@ -1,0 +1,16 @@
+# STM32CubeIDE: build output and per-user settings
+firmware/Debug/
+firmware/Release/
+*.launch
+.metadata/
+RemoteSystemsTempFiles/
+
+# Fusion 360 / Eagle backups
+*.b#?
+*.s#?
+*.l#?
+
+# OS / editor
+.DS_Store
+Thumbs.db
+~$*
